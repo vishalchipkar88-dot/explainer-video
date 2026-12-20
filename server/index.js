@@ -1,7 +1,6 @@
-
-const express = require("express");
-const cors = require("cors");
-const OpenAI = require("openai");
+import express from "express";
+import cors from "cors";
+import OpenAI from "openai";
 
 const app = express();
 
@@ -18,7 +17,7 @@ app.post("/api/generate-script", async (req, res) => {
 
     if (!apiKey) {
       return res.status(500).json({
-        error: "OpenAI API key is not configured on the server."
+        error: "OpenAI API key is not configured."
       });
     }
 
@@ -26,12 +25,12 @@ app.post("/api/generate-script", async (req, res) => {
 
     if (!topic || typeof topic !== "string" || topic.trim().length > 500) {
       return res.status(400).json({
-        error: "Please provide a topic of up to 500 characters."
+        error: "Enter a topic of up to 500 characters."
       });
     }
 
-    const allowedLanguages = ["Hindi", "Marathi", "English"];
-    const safeLanguage = allowedLanguages.includes(language)
+    const languages = ["Hindi", "Marathi", "English"];
+    const selectedLanguage = languages.includes(language)
       ? language
       : "Hindi";
 
@@ -40,27 +39,25 @@ app.post("/api/generate-script", async (req, res) => {
     const response = await client.responses.create({
       model: "gpt-4.1-mini",
       instructions:
-        "You are an expert video scriptwriter for AI Cinema Studio. " +
-        "Write original, engaging, fact-conscious video narration. " +
-        "Use the requested language naturally. Include a strong hook, " +
-        "scene-by-scene narration, visual prompts, camera directions, " +
-        "sound suggestions and a memorable ending. Do not invent facts. " +
-        "For mythology, distinguish traditional stories from verified history.",
+        "You are an expert AI video scriptwriter. Create original, " +
+        "engaging narration in the requested language. Include a strong " +
+        "hook, scene-by-scene narration, visual prompts, camera directions, " +
+        "sound suggestions and a memorable ending. Be fact-conscious. " +
+        "For mythology, describe stories as traditional accounts.",
       input:
-        "Create a complete video script.\n" +
-        "Topic: " + topic.trim() + "\n" +
-        "Language: " + safeLanguage + "\n" +
-        "Format: " + String(format || "Vertical 9:16") + "\n" +
-        "Duration: " + String(duration || "60 seconds") + "\n" +
-        "Animation style: " + String(style || "Cinematic 3D Animation") + "\n" +
-        "Extra instructions: " + String(notes || "None").slice(0, 2000)
+        `Topic: ${topic.trim()}\n` +
+        `Language: ${selectedLanguage}\n` +
+        `Format: ${format || "Vertical 9:16"}\n` +
+        `Duration: ${duration || "60 seconds"}\n` +
+        `Animation style: ${style || "Cinematic 3D Animation"}\n` +
+        `Extra instructions: ${String(notes || "None").slice(0, 2000)}`
     });
 
     res.json({ script: response.output_text });
   } catch (error) {
-    console.error("Script generation error:", error.message);
+    console.error("OpenAI error:", error.message);
     res.status(500).json({
-      error: "Script generation failed. Please check the server configuration."
+      error: "Script generation failed. Check API configuration."
     });
   }
 });
@@ -68,6 +65,6 @@ app.post("/api/generate-script", async (req, res) => {
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log("AI Cinema Studio API running on port " + PORT);
+  console.log(`AI Cinema Studio API running on port ${PORT}`);
 });
 
