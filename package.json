@@ -48,7 +48,10 @@
     "test": "node core/tests/run-all-tests.mjs"
   },
   "dependencies": {
-    "playwright-core": "^1.50.0",
-    "three": "^0.170.0"
+  "playwright-core": "^1.50.0",
+  "three": "^0.170.0",
+  "express": "^4.21.2",
+  "cors": "^2.8.5",
+  "openai": "^4.77.0"
   }
 }
