@@ -35,6 +35,7 @@
     "canvas"
   ],
   "scripts": {
+    "start": "node server/index.js",
     "render": "node core/render/render-video.mjs",
     "readcheck": "node core/render/readcheck.mjs",
     "serve": "node core/render/server.mjs",
