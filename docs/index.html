@@ -80,48 +80,60 @@ button.secondary{background:#34364a;color:white}
 <script>
 let generated = "";
 
-function makeScript(){
- const topic=document.getElementById("topic").value.trim();
- if(!topic){alert("Please enter a video topic.");return;}
 
- const lang=document.getElementById("language").value;
- const format=document.getElementById("format").value;
- const duration=document.getElementById("duration").value;
- const style=document.getElementById("style").value;
- const notes=document.getElementById("notes").value;
+async function makeScript() {
+  const topic = document.getElementById("topic").value.trim();
 
- const words={
- Hindi:"आज हम जानेंगे: ",
- Marathi:"आज आपण जाणून घेणार आहोत: ",
- English:"Today, we explore: "
- };
+  if (!topic) {
+    alert("Please enter a video topic.");
+    return;
+  }
 
- const endings={
- Hindi:"यह थी इस विषय की रोचक कहानी। ऐसी ही और कहानियों के लिए जुड़े रहें।",
- Marathi:"ही होती या विषयाची रंजक कथा. अशाच आणखी कथांसाठी जोडलेले राहा.",
- English:"That was the fascinating story. Stay tuned for more."
- };
+  const lang = document.getElementById("language").value;
+  const format = document.getElementById("format").value;
+  const duration = document.getElementById("duration").value;
+  const style = document.getElementById("style").value;
+  const notes = document.getElementById("notes").value;
 
- generated=
- "AI CINEMA STUDIO — SCRIPT DRAFT\n\n"+
- "TOPIC: "+topic+"\n"+
- "LANGUAGE: "+lang+"\n"+
- "FORMAT: "+format+"\n"+
- "DURATION: "+duration+"\n"+
- "STYLE: "+style+"\n\n"+
- "OPENING:\n"+words[lang]+topic+".\n\n"+
- "MAIN STORY:\n"+
- "Scene 1: Introduce the topic with a powerful cinematic opening.\n"+
- "Scene 2: Explain the background and important events.\n"+
- "Scene 3: Show the most interesting moment with detailed visuals.\n"+
- "Scene 4: Reveal the key message and conclusion.\n\n"+
- "ENDING:\n"+endings[lang]+"\n\n"+
- "VISUAL NOTES:\n"+(notes||"Use expressive characters, cinematic lighting and smooth camera movement.")+
- "\n\nNOTE: This is a starter script draft, not an AI-generated final narration.";
+  const result = document.getElementById("result");
+  const download = document.getElementById("download");
 
- document.getElementById("result").style.display="block";
- document.getElementById("result").textContent=generated;
- document.getElementById("download").style.display="block";
+  result.style.display = "block";
+  result.textContent = "Generating your AI script... Please wait.";
+  download.style.display = "none";
+
+  try {
+    const response = await fetch(
+      "https://ai-cinema-studio-api-rul2.onrender.com/api/generate-script",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          topic,
+          language: lang,
+          format,
+          duration,
+          style,
+          notes
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Script generation failed.");
+    }
+
+    generated = data.script;
+    result.textContent = generated;
+    download.style.display = "block";
+
+  } catch (error) {
+    result.textContent = "Error: " + error.message;
+  }
 }
 
 function downloadScript(){
