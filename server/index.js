@@ -38,6 +38,13 @@ app.post("/api/generate-script", async (req, res) => {
     const ai = new GoogleGenAI({ apiKey });
 
     const prompt = `
+    Channel: ${channel || "Custom Story"}
+
+Follow these channel-specific rules:
+- Bhoot Comedy Universe: Create funny Marathi horror-comedy stories with village characters, ghost pranks, short punchy dialogues, comic timing, and a hilarious twist.
+- Rahasya Katha: Create suspenseful mystery and supernatural horror stories with tension, eerie atmosphere, clues, suspenseful narration, and a shocking reveal. Avoid unnecessary comedy.
+- Bhartiy Chitra Katha: Create respectful Indian mythology stories with epic cinematic scenes, traditional costumes, divine atmosphere, accurate storytelling, and emotional Hindi narration.
+- Custom Story: Follow the user's topic and extra instructions.
 You are an expert AI video scriptwriter.
 
 Create an original, engaging video script in ${selectedLanguage}.
