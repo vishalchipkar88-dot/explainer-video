@@ -34,7 +34,13 @@ button.secondary{background:#34364a;color:white}
 
 <label>Video Topic</label>
 <input id="topic" placeholder="Example: The story of Lord Krishna">
-
+<label>Channel / Content Type</label>
+<select id="channel">
+  <option value="Bhoot Comedy Universe">Bhoot Comedy Universe</option>
+  <option value="Rahasya Katha">Rahasya Katha</option>
+  <option value="Bhartiy Chitra Katha">Bhartiy Chitra Katha</option>
+  <option value="Custom Story">Custom Story</option>
+</select>
 <label>Video Language</label>
 <select id="language">
 <option>Hindi</option>
@@ -93,6 +99,7 @@ async function makeScript() {
   const format = document.getElementById("format").value;
   const duration = document.getElementById("duration").value;
   const style = document.getElementById("style").value;
+  const channel = document.getElementById("channel").value;
   const notes = document.getElementById("notes").value;
 
   const result = document.getElementById("result");
@@ -112,6 +119,7 @@ async function makeScript() {
         },
         body: JSON.stringify({
           topic,
+          channel,
           language: lang,
           format,
           duration,
