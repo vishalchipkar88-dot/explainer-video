@@ -86,4 +86,54 @@ const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`AI Cinema Studio Gemini API running on port ${PORT}`);
+});app.post("/api/generate-scenes", async (req, res) => {
+  try {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return res.status(500).json({
+        error: "Gemini API key is not configured."
+      });
+    }
+
+    const { topic, channel, language, duration, style } = req.body;
+
+    if (!topic || typeof topic !== "string") {
+      return res.status(400).json({
+        error: "Please enter a video topic."
+      });
+    }
+
+    const ai = new GoogleGenAI({ apiKey });
+
+    const prompt = `
+Create a scene-by-scene video plan.
+Topic: ${topic}
+Channel: ${channel || "Custom Story"}
+Language: ${language || "Hindi"}
+Duration: ${duration || "60 seconds"}
+Visual style: ${style || "Cinematic 3D Animation"}
+
+Return 6 scenes. For each scene provide:
+1. Scene number
+2. Narration
+3. Detailed visual image prompt
+4. Camera movement
+5. Sound effect
+
+Make the scenes visually consistent and suitable for a vertical 9:16 video.
+`;
+
+    const response = await ai.models.generateContent({
+      model: "gemini-3.8-flash",
+      contents: prompt
+    });
+
+    res.json({ scenes: response.text || "" });
+
+  } catch (error) {
+    console.error("Scene generation error:", error);
+    res.status(500).json({
+      error: "Scene generation failed."
+    });
+  }
 });
