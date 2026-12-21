@@ -137,3 +137,48 @@ Make the scenes visually consistent and suitable for a vertical 9:16 video.
     });
   }
 });
+app.post("/api/generate-image", async (req, res) => {
+  try {
+    const apiKey = process.env.GEMINI_API_KEY;
+    const { prompt } = req.body;
+
+    if (!apiKey) {
+      return res.status(500).json({
+        error: "Gemini API key is not configured."
+      });
+    }
+
+    if (!prompt) {
+      return res.status(400).json({
+        error: "Image prompt is required."
+      });
+    }
+
+    const ai = new GoogleGenAI({ apiKey });
+
+    const response = await ai.models.generateContent({
+      model: "gemini-3.1-flash-image",
+      contents: prompt
+    });
+
+    const parts = response.candidates?.[0]?.content?.parts || [];
+    const imagePart = parts.find(part => part.inlineData);
+
+    if (!imagePart) {
+      return res.status(500).json({
+        error: "No image was returned by Gemini."
+      });
+    }
+
+    res.json({
+      mimeType: imagePart.inlineData.mimeType,
+      image: imagePart.inlineData.data
+    });
+
+  } catch (error) {
+    console.error("Image generation error:", error);
+    res.status(500).json({
+      error: error.message || "Image generation failed."
+    });
+  }
+});
