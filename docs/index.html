@@ -222,12 +222,31 @@ async function makeVideo() {
 
     if (!response.ok) throw new Error(data.error || "Image generation failed.");
 
-    result.innerHTML = "";
-    const img = document.createElement("img");
-    img.src = "data:" + data.mimeType + ";base64," + data.image;
-    img.style.width = "100%";
-    img.style.borderRadius = "12px";
-    result.appendChild(img);
+  
+result.innerHTML = "";
+
+const heading = document.createElement("h3");
+heading.textContent = "Your Nano Banana 3 Image Prompt";
+
+const output = document.createElement("textarea");
+output.value = data.imagePrompt || "No image prompt generated.";
+output.style.width = "100%";
+output.style.minHeight = "220px";
+output.style.padding = "12px";
+output.style.borderRadius = "10px";
+output.readOnly = true;
+
+const copyButton = document.createElement("button");
+copyButton.textContent = "Copy Image Prompt";
+copyButton.onclick = async () => {
+  await navigator.clipboard.writeText(output.value);
+  copyButton.textContent = "Copied!";
+};
+
+result.appendChild(heading);
+result.appendChild(output);
+result.appendChild(copyButton);
+
 
   } catch (error) {
     result.textContent = "Error: " + error.message;
