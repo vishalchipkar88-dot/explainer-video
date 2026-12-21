@@ -133,7 +133,7 @@ Make the scenes visually consistent and suitable for a vertical 9:16 video.
   } catch (error) {
     console.error("Scene generation error:", error);
     res.status(500).json({
-      error: "Scene generation failed."
+      error: error.message || "Unknown scene generation error."
     });
   }
 });
