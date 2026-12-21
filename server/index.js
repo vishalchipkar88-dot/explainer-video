@@ -22,7 +22,7 @@ app.post("/api/generate-script", async (req, res) => {
       });
     }
 
-    const { topic, language, format, duration, style, notes } = req.body;
+    const { topic, channel,language, format, duration, style, notes } = req.body;
 
     if (!topic || typeof topic !== "string" || topic.trim().length > 500) {
       return res.status(400).json({
