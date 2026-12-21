@@ -154,6 +154,45 @@ function downloadScript(){
  a.click();
  URL.revokeObjectURL(url);
 }
-</script>
+  
+async function makeVideo() {
+  const topic = document.getElementById("topic").value.trim();
+  const result = document.getElementById("result");
+
+  if (!topic) {
+    alert("Please enter a video topic.");
+    return;
+  }
+
+  result.style.display = "block";
+  result.textContent = "Generating your video scenes... Please wait.";
+
+  try {
+    const response = await fetch(
+      "https://ai-cinema-studio-api-rul2.onrender.com/api/generate-scenes",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          topic,
+          channel: document.getElementById("channel").value,
+          language: document.getElementById("language").value,
+          duration: document.getElementById("duration").value,
+          style: document.getElementById("style").value
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Scene generation failed.");
+    }
+
+    result.textContent = data.scenes;
+  } catch (error) {
+    result.textContent = "Error: " + error.message;
+  }
+          }  </script>
 </body>
 </html>
