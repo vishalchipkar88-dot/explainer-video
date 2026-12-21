@@ -139,12 +139,46 @@ Make the scenes visually consistent and suitable for a vertical 9:16 video.
 });
 app.post("/api/generate-image", async (req, res) => {
   try {
-    const apiKey = process.env.GEMINI_API_KEY;
     const { prompt } = req.body;
+
+    if (!prompt) {
+      return res.status(400).json({
+        error: "Image prompt is required."
+      });
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
       return res.status(500).json({
         error: "Gemini API key is not configured."
+      });
+    }
+
+    const ai = new GoogleGenAI({ apiKey });
+
+    const response = await ai.models.generateContent({
+      model: "gemini-3.8-flash",
+      contents: `Create a detailed image-generation prompt for Nano Banana 3.
+
+Style: Cinematic 3D hyper-realistic Indian mythology.
+Format: Vertical 9:16.
+Preserve character appearance and scene continuity.
+No text, logos or watermarks.
+
+Story scene: ${prompt}
+
+Return only the final image prompt.`
+    });
+
+    res.json({
+      imagePrompt: response.text || "No image prompt generated."
+    });
+
+  } catch (error) {
+    console.error("Image prompt error:", error);
+    res.status(500).json({
+      error: "Image prompt generation failed."
       });
     }
 
