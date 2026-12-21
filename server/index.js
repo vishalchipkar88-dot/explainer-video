@@ -1,6 +1,7 @@
+
 import express from "express";
 import cors from "cors";
-import OpenAI from "openai";
+import { GoogleGenAI } from "@google/genai";
 
 const app = express();
 
@@ -8,16 +9,16 @@ app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/health", (req, res) => {
-  res.json({ status: "AI Cinema Studio API is running" });
+  res.json({ status: "AI Cinema Studio Gemini API is running" });
 });
 
 app.post("/api/generate-script", async (req, res) => {
   try {
-    const apiKey = process.env.OPENAI_API_KEY;
+    const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
       return res.status(500).json({
-        error: "OpenAI API key is not configured."
+        error: "Gemini API key is not configured in Render."
       });
     }
 
@@ -34,30 +35,42 @@ app.post("/api/generate-script", async (req, res) => {
       ? language
       : "Hindi";
 
-    const client = new OpenAI({ apiKey });
+    const ai = new GoogleGenAI({ apiKey });
 
-    const response = await client.responses.create({
-      model: "gpt-4.1-mini",
-      instructions:
-        "You are an expert AI video scriptwriter. Create original, " +
-        "engaging narration in the requested language. Include a strong " +
-        "hook, scene-by-scene narration, visual prompts, camera directions, " +
-        "sound suggestions and a memorable ending. Be fact-conscious. " +
-        "For mythology, describe stories as traditional accounts.",
-      input:
-        `Topic: ${topic.trim()}\n` +
-        `Language: ${selectedLanguage}\n` +
-        `Format: ${format || "Vertical 9:16"}\n` +
-        `Duration: ${duration || "60 seconds"}\n` +
-        `Animation style: ${style || "Cinematic 3D Animation"}\n` +
-        `Extra instructions: ${String(notes || "None").slice(0, 2000)}`
+    const prompt = `
+You are an expert AI video scriptwriter.
+
+Create an original, engaging video script in ${selectedLanguage}.
+
+Topic: ${topic.trim()}
+Format: ${format || "Vertical 9:16"}
+Duration: ${duration || "60 seconds"}
+Animation style: ${style || "Cinematic 3D Animation"}
+Extra instructions: ${String(notes || "None").slice(0, 2000)}
+
+Include:
+1. A powerful opening hook.
+2. Scene-by-scene narration.
+3. Visual descriptions for every scene.
+4. Camera movement suggestions.
+5. Sound effects and background music suggestions.
+6. A memorable ending.
+
+For Indian mythology, respect traditional accounts.
+Make the script suitable for an animated video.
+`;
+
+    const response = await ai.models.generateContent({
+      model: "gemini-3.8-flash",
+      contents: prompt
     });
 
-    res.json({ script: response.output_text });
+    res.json({ script: response.text || "No script generated." });
+
   } catch (error) {
-    console.error("OpenAI error:", error.message);
+    console.error("Gemini API error:", error);
     res.status(500).json({
-      error: "Script generation failed. Check API configuration."
+      error: "Script generation failed. Check Gemini API configuration."
     });
   }
 });
@@ -65,6 +78,5 @@ app.post("/api/generate-script", async (req, res) => {
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`AI Cinema Studio API running on port ${PORT}`);
+  console.log(`AI Cinema Studio Gemini API running on port ${PORT}`);
 });
-
