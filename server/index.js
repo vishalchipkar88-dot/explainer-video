@@ -158,7 +158,7 @@ app.post("/api/generate-image", async (req, res) => {
     const ai = new GoogleGenAI({ apiKey });
 
     const response = await ai.models.generateContent({
-      model: "gemini-3.1-flash-lite",model:
+      model: "gemini-3.1-flash-lite",
       contents: `Create a detailed image-generation prompt for Nano Banana 3.
 
 Style: Cinematic 3D hyper-realistic Indian mythology.
