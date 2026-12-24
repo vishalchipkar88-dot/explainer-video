@@ -9,9 +9,12 @@ app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/health", (req, res) => {
-  res.json({ status: "AI Cinema Studio Gemini API is running" });
+  res.json({
+    status: "AI Cinema Studio Gemini API is running"
+  });
 });
 
+// GENERATE SCRIPT
 app.post("/api/generate-script", async (req, res) => {
   try {
     const apiKey = process.env.GEMINI_API_KEY;
@@ -22,7 +25,10 @@ app.post("/api/generate-script", async (req, res) => {
       });
     }
 
-    const { topic, channel,language, format, duration, style, notes } = req.body;
+    const {
+      topic, channel, language, format,
+      duration, style, notes
+    } = req.body;
 
     if (!topic || typeof topic !== "string" || topic.trim().length > 500) {
       return res.status(400).json({
@@ -38,17 +44,15 @@ app.post("/api/generate-script", async (req, res) => {
     const ai = new GoogleGenAI({ apiKey });
 
     const prompt = `
-    Channel: ${channel || "Custom Story"}
+Channel: ${channel || "Custom Story"}
 
 Follow these channel-specific rules:
-- Bhoot Comedy Universe: Create funny Marathi horror-comedy stories with village characters, ghost pranks, short punchy dialogues, comic timing, and a hilarious twist.
-- Rahasya Katha: Create suspenseful mystery and supernatural horror stories with tension, eerie atmosphere, clues, suspenseful narration, and a shocking reveal. Avoid unnecessary comedy.
-- Bhartiy Chitra Katha: Create respectful Indian mythology stories with epic cinematic scenes, traditional costumes, divine atmosphere, accurate storytelling, and emotional Hindi narration.
-- Custom Story: Follow the user's topic and extra instructions.
-You are an expert AI video scriptwriter.
+- Bhoot Comedy Universe: Funny Marathi horror-comedy stories.
+- Rahasya Katha: Suspenseful mystery and supernatural horror.
+- Bhartiy Chitra Katha: Respectful Indian mythology stories.
+- Custom Story: Follow the user's topic and instructions.
 
-Create an original, engaging video script in ${selectedLanguage}.
-
+Create an original video script in ${selectedLanguage}.
 Topic: ${topic.trim()}
 Format: ${format || "Vertical 9:16"}
 Duration: ${duration || "60 seconds"}
@@ -56,15 +60,14 @@ Animation style: ${style || "Cinematic 3D Animation"}
 Extra instructions: ${String(notes || "None").slice(0, 2000)}
 
 Include:
-1. A powerful opening hook.
-2. Scene-by-scene narration.
-3. Visual descriptions for every scene.
-4. Camera movement suggestions.
-5. Sound effects and background music suggestions.
-6. A memorable ending.
+1. Opening hook
+2. Scene-by-scene narration
+3. Visual descriptions
+4. Camera movements
+5. Sound effects and music
+6. Memorable ending
 
 For Indian mythology, respect traditional accounts.
-Make the script suitable for an animated video.
 `;
 
     const response = await ai.models.generateContent({
@@ -72,23 +75,23 @@ Make the script suitable for an animated video.
       contents: prompt
     });
 
-    res.json({ script: response.text || "No script generated." });
+    res.json({
+      script: response.text || "No script generated."
+    });
 
   } catch (error) {
-    console.error("Gemini API error:", error);
+    console.error("Script generation error:", error);
     res.status(500).json({
-      error: "Script generation failed. Check Gemini API configuration."
+      error: "Script generation failed. Check Render logs."
     });
   }
 });
 
-const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`AI Cinema Studio Gemini API running on port ${PORT}`);
-});app.post("/api/generate-scenes", async (req, res) => {
+// GENERATE SCENES
+app.post("/api/generate-scenes", async (req, res) => {
   try {
     const apiKey = process.env.GEMINI_API_KEY;
+
     if (!apiKey) {
       return res.status(500).json({
         error: "Gemini API key is not configured."
@@ -120,7 +123,7 @@ Return 6 scenes. For each scene provide:
 4. Camera movement
 5. Sound effect
 
-Make the scenes visually consistent and suitable for a vertical 9:16 video.
+Maintain visual consistency and vertical 9:16 format.
 `;
 
     const response = await ai.models.generateContent({
@@ -128,18 +131,19 @@ Make the scenes visually consistent and suitable for a vertical 9:16 video.
       contents: prompt
     });
 
-    res.json({ scenes: response.text || "" });
+    res.json({
+      scenes: response.text || ""
+    });
 
   } catch (error) {
     console.error("Scene generation error:", error);
     res.status(500).json({
-      error: error.message || "Unknown scene generation error."
+      error: error.message || "Scene generation failed."
     });
   }
 });
-app.post("/api/generate-image", async (req, res) => {
-  try {
-   
+
+// GENERATE ACTUAL IMAGE
 app.post("/api/generate-image", async (req, res) => {
   try {
     const { prompt } = req.body;
@@ -197,37 +201,14 @@ No text, logos or watermarks.`,
   } catch (error) {
     console.error("Image generation error:", error);
     res.status(500).json({
-      error: "Image generation failed. Check Render logs."
+      error: error.message || "Image generation failed."
     });
   }
 });
 
-    const ai = new GoogleGenAI({ apiKey });
+// START SERVER AFTER ALL ROUTES
+const PORT = process.env.PORT || 3000;
 
-    const response = await ai.models.generateContent({
-      model: "gemini-3.1-flash-lite",
-      contents: `Create a detailed image-generation prompt for Nano Banana 3.
-
-Style: Cinematic 3D hyper-realistic Indian mythology.
-Format: Vertical 9:16.
-Preserve character appearance and scene continuity.
-No text, logos or watermarks.
-
-Story scene: ${prompt}
-
-Return only the final image prompt.`
-    });
-
-    res.json({
-      imagePrompt: response.text || "No image prompt generated."
-    });
-
-  } catch (error) {
-    console.error("Image prompt error:", error);
-    res.status(500).json({
-      error: "Image prompt generation failed."
-      });
-    }
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`AI Cinema Studio Gemini API running on port ${PORT}`);
 });
-
-
