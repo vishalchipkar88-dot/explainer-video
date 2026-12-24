@@ -139,9 +139,12 @@ Make the scenes visually consistent and suitable for a vertical 9:16 video.
 });
 app.post("/api/generate-image", async (req, res) => {
   try {
+   
+app.post("/api/generate-image", async (req, res) => {
+  try {
     const { prompt } = req.body;
 
-    if (!prompt) {
+    if (!prompt || typeof prompt !== "string") {
       return res.status(400).json({
         error: "Image prompt is required."
       });
@@ -154,6 +157,50 @@ app.post("/api/generate-image", async (req, res) => {
         error: "Gemini API key is not configured."
       });
     }
+
+    const ai = new GoogleGenAI({ apiKey });
+
+    const response = await ai.models.generateContent({
+      model: "gemini-3.1-flash-image",
+      contents: `Create a cinematic, hyper-realistic Indian mythology image.
+
+Scene: ${prompt}
+
+Style: Epic Indian mythological 3D cinematic art.
+Composition: Vertical 9:16.
+Lighting: Dramatic golden light, volumetric atmosphere.
+Details: Traditional Indian costumes and ornaments.
+Maintain realistic faces and anatomy.
+No text, logos or watermarks.`,
+      config: {
+        responseModalities: ["IMAGE"]
+      }
+    });
+
+    const parts =
+      response.candidates?.[0]?.content?.parts || [];
+
+    const imagePart = parts.find(
+      part => part.inlineData?.data
+    );
+
+    if (!imagePart) {
+      return res.status(500).json({
+        error: "Gemini did not return an image."
+      });
+    }
+
+    res.json({
+      image: `data:${imagePart.inlineData.mimeType};base64,${imagePart.inlineData.data}`
+    });
+
+  } catch (error) {
+    console.error("Image generation error:", error);
+    res.status(500).json({
+      error: "Image generation failed. Check Render logs."
+    });
+  }
+});
 
     const ai = new GoogleGenAI({ apiKey });
 
