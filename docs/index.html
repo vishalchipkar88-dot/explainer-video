@@ -249,14 +249,6 @@ download.style.marginTop = "12px";
 
 result.appendChild(download);
 
-copyButton.onclick = async () => {
-  await navigator.clipboard.writeText(output.value);
-  copyButton.textContent = "Copied!";
-};
-
-result.appendChild(heading);
-result.appendChild(output);
-result.appendChild(copyButton);
 
 
   } catch (error) {
