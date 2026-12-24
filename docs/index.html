@@ -248,8 +248,7 @@ download.style.display = "inline-block";
 download.style.marginTop = "12px";
 
 result.appendChild(download);
-const copyButton = document.createElement("button");
-copyButton.textContent = "Copy Image Prompt";
+
 copyButton.onclick = async () => {
   await navigator.clipboard.writeText(output.value);
   copyButton.textContent = "Copied!";
