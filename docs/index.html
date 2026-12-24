@@ -226,16 +226,28 @@ async function makeVideo() {
 result.innerHTML = "";
 
 const heading = document.createElement("h3");
-heading.textContent = "Your Nano Banana 3 Image Prompt";
+heading.textContent = "Generated Image";
+result.appendChild(heading);
 
-const output = document.createElement("textarea");
-output.value = data.imagePrompt || "No image prompt generated.";
-output.style.width = "100%";
-output.style.minHeight = "220px";
-output.style.padding = "12px";
-output.style.borderRadius = "10px";
-output.readOnly = true;
+const image = document.createElement("img");
+image.src = data.image;
+image.alt = "AI Generated Image";
+image.style.width = "100%";
+image.style.maxWidth = "600px";
+image.style.display = "block";
+image.style.margin = "15px auto";
+image.style.borderRadius = "12px";
 
+result.appendChild(image);
+
+const download = document.createElement("a");
+download.href = data.image;
+download.download = "ai-cinema-image.png";
+download.textContent = "Download Image";
+download.style.display = "inline-block";
+download.style.marginTop = "12px";
+
+result.appendChild(download);
 const copyButton = document.createElement("button");
 copyButton.textContent = "Copy Image Prompt";
 copyButton.onclick = async () => {
